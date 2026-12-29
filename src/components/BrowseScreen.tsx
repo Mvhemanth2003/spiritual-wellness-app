@@ -48,7 +48,7 @@ export function BrowseScreen() {
   const shown = results?.kind === kind ? results : null;
 
   return (
-    <main className="page">
+    <main className="page library">
       <h1>Browse</h1>
       {kind === "shlokas" && !filtered && <Today />}
       <div className="search">
@@ -78,14 +78,14 @@ export function BrowseScreen() {
         <>
           <div className="count"><p role="status">{shown.items.length} {shown.kind === "songs" ? (shown.items.length === 1 ? "song" : "songs") : shown.items.length === 1 ? "shloka" : "shlokas"}</p>{filtered && shown.items.length > 0 && <button onClick={clear}>Clear all</button>}</div>
           {shown.items.length === 0 && <div className="empty"><p>Nothing matches all of these together.</p><button className="pill" onClick={clear}>Clear search and filters</button></div>}
-          {shown.kind === "songs"
+          <div className="list">{shown.kind === "songs"
             ? shown.items.map((song) => <SongRow key={song.id} song={song} />)
             : shown.items.map((item) => (
               <Link key={item.id} className="verse-row" href={`/shloka/${item.id}`}>
                 {item.deities[0] ? <Face id={item.deities[0]} size={52} /> : <span className="face om" lang="sa">ॐ</span>}
                 <span><b lang="sa">{item.devanagari.split("\n")[0]}</b>{item.title}<small>{item.source}</small></span>
               </Link>
-            ))}
+            ))}</div>
         </>
       )}
     </main>

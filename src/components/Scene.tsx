@@ -5,12 +5,14 @@ import type { DeityId } from "@/lib/api/types";
 import { haloMarkup } from "./halo";
 import { fragmentShader, vertexShader } from "./scene-shader";
 
-export type Phase = "home" | "listening" | "thinking" | "asking" | "verse";
+export type Phase = "home" | "sharing" | "thinking" | "asking" | "verse";
 
 /** Mist gathers while the person shares, and clears when the verse arrives. */
-const mist: Record<Phase, number> = { home: 0.25, listening: 0.7, thinking: 1, asking: 0.85, verse: 0 };
+const mist: Record<Phase, number> = { home: 0.25, sharing: 0.7, thinking: 1, asking: 0.85, verse: 0 };
+/** A phone on its side: god on the left, words on the right. globals.css uses the same query. */
+const SIDEWAYS = "(orientation: landscape) and (max-height: 540px) and (min-width: 560px)";
 const HALO_HEIGHT = 0.318;
-const NUMBERS = ["A", "F", "S", "D", "M", "LV", "HZ", "SC", "DIM"] as const;
+const NUMBERS = ["A", "F", "S", "D", "M", "HZ", "SC", "DIM", "X"] as const;
 const COLOURS = ["Z", "H", "G", "L"] as const;
 
 type Props = {
@@ -46,6 +48,7 @@ export function Scene({ deity, mode, phase, scroller, from }: Props) {
   useEffect(() => {
     const surface = canvas.current!;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sideways = window.matchMedia(SIDEWAYS);
     const gl = surface.getContext("webgl", { antialias: false, alpha: false, powerPreference: "low-power" });
     const uniform: Record<string, WebGLUniformLocation | null> = {};
     let ready = false;
@@ -96,30 +99,33 @@ export function Scene({ deity, mode, phase, scroller, from }: Props) {
       const still = calm.matches;
       const width = window.innerWidth;
       const height = window.innerHeight;
-      const reading = current === "verse" ? (scroller?.current?.scrollTop ?? 0) / height : 0;
+      const split = sideways.matches;
+      const short = height < 620;
+      const reading = current === "verse" && !split ? (scroller?.current?.scrollTop ?? 0) / height : 0;
 
       const { land, [look]: palette } = deityById(id);
       [goal.A, goal.F, goal.S] = land;
       goal.D = look === "day" ? 1 : 0;
       goal.M = mist[current];
-      goal.HZ = current === "verse" ? 0.13 : -0.075;
-      goal.SC = current === "verse" ? 0.62 : 1;
-      goal.LV = current === "listening" && !still ? 0.35 + 0.65 * Math.abs(Math.sin(time * 5.1) * Math.sin(time * 2.3 + 1)) : 0;
-      goal.DIM = current === "verse" ? Math.min(0.8, 0.18 + reading * 1.1) : 0;
+      goal.HZ = split ? -0.34 : current === "verse" ? 0.13 : short ? 0 : -0.075;
+      // Tall, narrow screens get a smaller figure, so the arms stay inside the edges.
+      goal.SC = split ? 1.45 : current === "verse" ? 0.62 : Math.min(short ? 0.85 : 1, width / (height * 0.46));
+      goal.X = split ? (-0.29 * width) / height : 0;
+      goal.DIM = current === "verse" && !split ? Math.min(0.8, 0.18 + reading * 1.1) : 0;
       for (const name of COLOURS) palette[name].forEach((value, i) => (goal[name + i] = value));
       const first = now.A === undefined;
       const ease = first || still ? 1 : 1 - Math.exp(-elapsed * 2.1);
-      for (const key in goal) now[key] = (now[key] ?? goal[key]!) + (goal[key]! - (now[key] ?? goal[key]!)) * (key === "LV" ? Math.min(1, ease * 5) : ease);
+      for (const key in goal) now[key] = (now[key] ?? goal[key]!) + (goal[key]! - (now[key] ?? goal[key]!)) * ease;
 
       const scale = now.SC!;
+      const centre = width / 2 + now.X! * height;
       const horizon = height * (0.5 - now.HZ!);
       const tall = height * 0.47 * scale;
       const size = tall / 440;
-      if (figure.current) figure.current.style.transform = `translate(${(width / 2 - 200 * size).toFixed(1)}px,${(horizon + tall * 0.055 - tall).toFixed(1)}px) scale(${size})`;
-      const ring = ((height * scale * 0.172) / 193) * (1 + now.LV! * 0.05);
-      if (halo.current) halo.current.style.transform = `translate(${(width / 2 - 200 * ring).toFixed(1)}px,${(horizon - height * HALO_HEIGHT * scale - 200 * ring).toFixed(1)}px) scale(${ring})`;
+      if (figure.current) figure.current.style.transform = `translate(${(centre - 200 * size).toFixed(1)}px,${(horizon + tall * 0.055 - tall).toFixed(1)}px) scale(${size})`;
+      const ring = (height * scale * 0.172) / 193;
+      if (halo.current) halo.current.style.transform = `translate(${(centre - 200 * ring).toFixed(1)}px,${(horizon - height * HALO_HEIGHT * scale - 200 * ring).toFixed(1)}px) scale(${ring})`;
       if (stage.current) stage.current.style.opacity = String(1 - Math.min(0.85, reading * 1.6));
-      document.documentElement.style.setProperty("--voice", now.LV!.toFixed(2));
 
       if (!ready || !gl) return;
       // Cheaper phones get a softer picture instead of a slower one.

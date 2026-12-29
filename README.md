@@ -125,7 +125,7 @@ The app sends the whole conversation every time, because nothing is saved:
 - **Never speak as the god.** `why` and `question` are the words of a guide. No "I, Krishna".
 - **Check for danger first, on every message.** Use a fixed phrase list as well as the AI, and return `support` if either one fires. Never send products with it.
 - **Never store or log message text.** The app promises people this. Check error logs and AI provider settings too.
-- **Limit message length on the server.** The text box stops at 600 characters, but speech doesn't.
+- **Limit message length on the server.** The text box stops at 600 characters, but a request sent another way won't.
 - **Keep AI keys on the server.** Anything starting with `NEXT_PUBLIC_` is visible to everyone.
 
 [src/lib/match.ts](src/lib/match.ts) shows how a working answer behaves, using simple keywords. It is a stand-in for the preview, so don't use it or its danger check in the real service. For choosing an AI model, read [docs/decision-model-research.md](docs/decision-model-research.md).

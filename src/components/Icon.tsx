@@ -1,6 +1,4 @@
 const paths = {
-  mic: <><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" /></>,
-  stop: <rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" />,
   play: <path d="M8 5v14l11-7z" fill="currentColor" stroke="none" />,
   pause: <path d="M8 5v14M16 5v14" strokeWidth="3" />,
   search: <><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></>,

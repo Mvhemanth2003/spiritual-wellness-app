@@ -42,7 +42,7 @@ h1, h2, .brand { font-family: var(--verse), serif; font-weight: 400; text-wrap: 
 /* Only opacity changes, which phones animate without redrawing the figure. */
 .layers .clear { transition: opacity 1.6s; will-change: opacity; }
 .layers .reflection { opacity: .34; transform-origin: 50% 466px; transform: scaleY(-.6); mask-image: linear-gradient(transparent 45%, #000 95%); filter: blur(5px); transition: opacity 1.6s; }
-[data-phase="listening"] .clear { opacity: .35; }
+[data-phase="sharing"] .clear { opacity: .35; }
 [data-phase="thinking"] .clear, [data-phase="asking"] .clear { opacity: 0; }
 [data-phase="thinking"] .reflection, [data-phase="asking"] .reflection { opacity: .05; }
 
@@ -65,14 +65,10 @@ h1, h2, .brand { font-family: var(--verse), serif; font-weight: 400; text-wrap: 
 .names > button:last-child { justify-self: end; }
 .face { display: inline-grid; place-items: center; flex: none; overflow: hidden; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--line); }
 .face img { display: block; }
-.said { max-width: 340px; padding: 0 20px; color: var(--soft); font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.said { max-width: min(340px, 100%); padding: 0 20px; color: var(--soft); font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .waiting { animation: breathe 2.4s infinite ease-in-out; }
 @keyframes breathe { 50% { opacity: .45; } }
 .line { min-height: 52px; max-width: 350px; padding: 0 20px; margin-top: 4px; text-wrap: balance; user-select: text; }
-.speak { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 4px; padding-bottom: 4px; }
-.mic { position: relative; width: 72px; height: 72px; border-radius: 50%; background: var(--glow); color: var(--on-glow); display: grid; place-items: center; transition: transform .2s; }
-.mic:active { transform: scale(.95); }
-.mic::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid var(--glow); opacity: .65; transform: scale(calc(1.14 + var(--voice, 0) * .4)); }
 .write { width: 100%; margin-top: auto; padding-bottom: 14px; }
 .starters, .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
 .starters { padding: 4px 16px 12px; }
@@ -90,7 +86,7 @@ h1, h2, .brand { font-family: var(--verse), serif; font-weight: 400; text-wrap: 
 .welcome .check { text-align: left; }
 .welcome ~ .tabs { background: var(--deep); }
 
-.support { position: absolute; inset: auto 0 0; max-height: calc(100dvh - 72px); overflow-y: auto; background: var(--deep); border-radius: 28px 28px 0 0; padding: 28px 24px calc(76px + env(safe-area-inset-bottom)); user-select: text; }
+.support { position: absolute; inset: auto 0 0; max-height: calc(100dvh - 72px); overflow-y: auto; background: var(--deep); border-radius: 28px 28px 0 0; padding: 28px 24px calc(28px + env(safe-area-inset-bottom)); user-select: text; }
 .support > * { max-width: 520px; margin-inline: auto; }
 .support h2, .guide h2, .sheet h2 { font-size: 27px; line-height: 1.25; }
 .support p { margin-top: 10px; }
@@ -199,7 +195,7 @@ h1, h2, .brand { font-family: var(--verse), serif; font-weight: 400; text-wrap: 
 .mantra { margin-top: auto; padding: 4px 12px; }
 .mantra b { display: block; font: 400 27px/1.4 var(--verse), serif; }
 .mantra span { display: inline-flex; align-items: center; gap: 4px; color: var(--soft); font-size: 16px; }
-.mala { position: relative; width: min(100%, 400px, 56dvh); aspect-ratio: 1; margin: 12px 0; padding: 0; border-radius: 50%; touch-action: manipulation; user-select: none; background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--glow) 34%, transparent), transparent 62%); }
+.mala { container-type: inline-size; position: relative; width: min(100%, 400px, 56dvh); aspect-ratio: 1; margin: 12px 0; padding: 0; border-radius: 50%; touch-action: manipulation; user-select: none; background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--glow) 34%, transparent), transparent 62%); }
 .mala svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .mala circle { fill: var(--bead); transition: fill .25s, r .25s; }
 .mala .done { fill: var(--glow); }
@@ -207,12 +203,21 @@ h1, h2, .brand { font-family: var(--verse), serif; font-weight: 400; text-wrap: 
 .mala img { position: absolute; left: 50%; top: 9%; height: 62%; width: auto; transform: translateX(-50%); }
 .mala:active img { transform: translateX(-50%) scale(.985); }
 .mala-text { position: absolute; inset: 69% 0 auto; display: grid; justify-items: center; }
-.mala-text strong { font: 400 46px/1 var(--verse), serif; font-variant-numeric: tabular-nums; animation: count .25s; }
+.mala-text .quiet { font-size: clamp(12px, 4.2cqw, 16px); }
+.mala-text strong { font: 400 clamp(26px, 11.5cqw, 46px)/1 var(--verse), serif; font-variant-numeric: tabular-nums; animation: count .25s; }
 @keyframes count { from { opacity: .3; transform: translateY(6px); } }
 .japa > .quiet { margin: 12px 0 auto; }
 .stats { display: flex; justify-content: center; gap: 28px; flex-wrap: wrap; }
 
-@media (min-width: 800px) {
+@media (min-width: 600px) {
+  .gods { justify-content: space-between; }
+  .chips { flex-wrap: wrap; }
+}
+@media (min-width: 1100px) {
+  .page.library { max-width: 1080px; }
+  .list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; align-items: start; }
+}
+@media (min-width: 800px), (orientation: landscape) and (max-height: 540px) and (min-width: 560px) {
   .names h1 { font-size: 46px; }
   .line { max-width: 480px; font-size: 19px; }
   .page { padding-top: 104px; padding-bottom: 48px; }
@@ -223,28 +228,52 @@ h1, h2, .brand { font-family: var(--verse), serif; font-weight: 400; text-wrap: 
   .welcome { inset: 0; }
   .welcome > div { min-height: 49dvh; }
   .welcome ~ .tabs { background: none; }
-  .starters { justify-content: center; }
-  .gods { justify-content: space-between; }
-  .chips { flex-wrap: wrap; }
+  .starters { justify-content: safe center; }
   .today a { padding-right: 40%; }
   .today img { right: 40px; height: 238px; bottom: -44px; }
 }
+@media (max-width: 340px) { .segments { grid-template-columns: 1.7fr 1.1fr .8fr; } .segments label { font-size: 13px; white-space: nowrap; } }
 @media (max-width: 380px) { .choices button { gap: 8px; font-size: 17px; } }
 @media (max-height: 700px) {
   .welcome > div { margin-top: 41dvh; padding-top: 34px; }
   .welcome .check { margin-top: 12px; }
   .welcome .primary { margin-top: 14px; }
-  .talk-panel { top: 60%; }
+  .talk-panel { top: auto; min-height: calc(40% - 60px); }
   .names h1 { font-size: 30px; }
   .names .face, .names .face img { width: 42px !important; height: 42px !important; }
   .line { min-height: 42px; margin-top: 0; font-size: 16px; line-height: 1.3; }
-  .mic { width: 54px; height: 54px; }
-  .speak { gap: 0; padding: 0; }
+  .starters { padding: 0 16px 8px; }
+  .write { padding-bottom: 6px; }
 }
 /* An open keyboard leaves little height: give the words the space. */
 @media (max-height: 620px) {
-  .talk[data-typing] .talk-panel { top: 52%; bottom: 0; }
-  .talk[data-typing] ~ .tabs { visibility: hidden; }
+  .talk:has(.write:focus-within) .talk-panel { top: auto; bottom: 0; }
+  .talk:has(.write:focus-within) ~ .tabs { visibility: hidden; }
 }
-@media (max-height: 480px) { .talk-panel, .talk[data-typing] .talk-panel { top: 24%; } }
+/* A phone on its side: god on the left, words on the right. Scene.tsx uses the same query. */
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 560px) {
+  .talk .talk-panel, .talk:has(.write:focus-within) .talk-panel { inset: 66px env(safe-area-inset-right) env(safe-area-inset-bottom) 42%; min-height: 0; }
+  .talk-panel::before, .welcome::before { content: ""; position: fixed; z-index: -1; inset: 0 0 0 34%; background: linear-gradient(90deg, transparent, var(--deep) 75%); opacity: .8; }
+  .talk-panel::after { display: none; }
+  .starters { justify-content: flex-start; width: 100%; }
+  .welcome { inset: 60px env(safe-area-inset-right) 0 42%; }
+  .welcome > div { margin: 0; min-height: 100%; padding: 8px 24px 20px; background: none; }
+  .support { inset: 0 0 0 42%; max-height: none; border-radius: 28px 0 0 28px; padding: 52px 24px 20px; }
+  .support h2 { font-size: 21px; }
+  .support p { margin-top: 4px; font-size: 16px; line-height: 1.35; }
+  .support .calls { margin-top: 10px; }
+  .answer { left: 42%; }
+  .verse { padding: 60px 20px 12px; }
+  .verse blockquote { font-size: 23px; margin-top: auto; }
+  .tabs a { padding: 0 12px; }
+  .page { padding-top: 84px; }
+  .page.japa { display: grid; grid-template: auto auto 1fr auto / auto 1fr; column-gap: 32px; max-width: 780px; min-height: 0; padding-bottom: 12px; }
+  .japa > * { grid-column: 2; }
+  .japa .mala { grid-area: 1 / 1 / 5 / 2; width: min(100dvh - 100px, 44vw); margin: 0; }
+  .japa .mantra, .japa .stats { margin: auto; }
+  .japa > .quiet { margin: 4px 0 0; }
+}
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 560px) and (max-width: 720px) { .tabs a svg { display: none; } }
+/* On its side with the keyboard open, only the words and the box fit. */
+@media (orientation: landscape) and (max-height: 260px) { .talk .names, .talk .starters { display: none; } .talk .line { min-height: 0; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation-duration: .01s !important; animation-delay: 0s !important; } }

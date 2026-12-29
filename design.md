@@ -40,7 +40,7 @@ Capacitor is the alternative wrapper. It allows reminders scheduled on the devic
 
 | Route | Screen | Login |
 |---|---|---|
-| `/` | Deity screen: swipe, speak or type; one free conversation | No |
+| `/` | Deity screen: swipe and type; one free conversation | No |
 | Sign-in sheet | Google sign-in, 13+ confirmation, terms; appears after the free conversation | No |
 | `/` (again) | Further conversations on the same screen | Yes |
 | `/browse` | Search and filter shlokas and songs | Yes |
@@ -170,7 +170,7 @@ src/
   components/      TalkScreen (conversation), Scene (deity and place), DeityPicker, Verse,
                    BrowseScreen, JapaScreen, SettingsScreen, SignIn, shared pieces
   lib/api/         types, client (switch), mock, http
-  lib/             session, theme, voice, japa, match (keyword stand-in)
+  lib/             session, theme, japa, match (keyword stand-in)
   data/            sample shlokas, songs, products, deity palettes and greetings
 scripts/art/       the sculpting kit and the eight figures
 public/art/        rendered artwork
@@ -191,16 +191,16 @@ Screens use only `getApi()` from `lib/api/client.ts`. `NEXT_PUBLIC_API_MODE` swi
 
 Built from the prototype `designs/darshan.html`. The first three directions in `designs/directions.html` were rejected.
 
-**Idea:** the chosen god is the centre of the screen, with one voice button below. Mist gathers while the person shares what troubles them and clears when the verse arrives.
+**Idea:** the chosen god is the centre of the screen, with a message box below. Mist gathers while the person shares what troubles them and clears when the verse arrives.
 
 | Topic | Decision |
 |---|---|
-| First screen | One deity fills it; swipe to change god, then speak or type |
+| First screen | One deity fills it; swipe to change god, then type |
 | Who replies | The deity's answer is always a real verse. A guide explains it. AI never speaks as the god or as "I" |
 | First version gods | Krishna, Rama, Shiva, Devi (Durga, Lakshmi, Saraswati), Ganesha, Hanuman |
 | Art | Sculpted in code like a murti, lit for night and day; calm faces, eyes lowered. To be checked by a knowledgeable person |
 | Background | Each god's own place; mist and light follow the conversation |
-| Voice | Speak or type; reply is shown, and can be played aloud on tap |
+| Chat | Typing only. No microphone and no read-aloud (user's decision, 2026-12-29) |
 | Motion | Subtle; the deity's face never moves; honours the reduced-motion setting |
 | Verse moment | Same screen transforms; the Sanskrit appears line by line; scroll for guidance, song, product |
 | Lettering | Tiro Devanagari Sanskrit for verses and names; Hanken Grotesk for the interface |
